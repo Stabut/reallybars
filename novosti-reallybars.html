@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новости и обновления — ReallyBars</title>
+<link rel="icon" type="image/png" href="images/icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1e1f29;
+    --card: #262838;
+    --card-hover: #2f3246;
+    --text: #e8e9f2;
+    --muted: #8b8fa8;
+    --accent: #5865f2;
+    --accent-2: #7b5cff;
+    --green: #3ddc84;
+  }
+
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #2b2d45 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  /* ===== Верхняя панель ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.08);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background .15s, transform .08s;
+  }
+  .btn-back:hover { background: var(--card-hover); }
+  .btn-back:active { transform: scale(.97); }
+
+  .btn-admin {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(88,101,242,.35);
+    transition: transform .08s, filter .15s;
+  }
+  .btn-admin:hover { filter: brightness(1.08); }
+  .btn-admin:active { transform: scale(.97); }
+
+  .page-title {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 22px;
+  }
+
+  /* ===== Список новостей ===== */
+  .news-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .news-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 16px;
+    padding: 20px;
+    transition: border-color .18s, background .18s;
+  }
+  .news-card:hover {
+    background: var(--card-hover);
+    border-color: rgba(255,255,255,.12);
+  }
+
+  .news-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .news-date {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: Consolas, monospace;
+  }
+  .news-event {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: rgba(88,101,242,.25);
+    color: #b9c0ff;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .news-title {
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+  .news-desc {
+    font-size: 14px;
+    color: #c3c6d8;
+    line-height: 1.55;
+    word-wrap: break-word;
+  }
+
+  .empty-news {
+    padding: 28px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed rgba(255,255,255,.12);
+    border-radius: 16px;
+    font-size: 14px;
+  }
+
+  /* ===== Модальное окно админа ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: #262838;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.6);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+
+  .modal h2 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: #1b1c26;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+  }
+  .field textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .08s, filter .15s, background .15s;
+  }
+  .btn:active { transform: scale(.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+
+  .btn-secondary {
+    background: #353850;
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: #404463; }
+
+  .admin-msg {
+    font-size: 13px;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+  .admin-msg.error { color: #ff6b6b; }
+  .admin-msg.ok { color: var(--green); }
+
+  .result-block {
+    display: none;
+    margin-top: 14px;
+  }
+  .result-block.show { display: block; }
+
+  .result-hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+  .result-hint b { color: #b9c0ff; }
+
+  #generatedCode {
+    width: 100%;
+    min-height: 180px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: #14151d;
+    color: #9fe8b8;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+
+  .copy-btn {
+    margin-top: 8px;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #2f9e6e;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .08s, filter .15s;
+  }
+  .copy-btn:hover { filter: brightness(1.08); }
+  .copy-btn:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- Верхняя панель -->
+  <div class="topbar">
+    <!-- Если хаб не переименован в index.html, замени ниже index.html на hub-reallybars.html -->
+    <a class="btn-back" href="hub-reallybars.html">← На хаб</a>
+    <button class="btn-admin" onclick="openModal()">➕ Опубликовать</button>
+  </div>
+
+  <h1 class="page-title">Новости и обновления</h1>
+  <p class="page-sub">Последние события и апдейты сервера ReallyBars</p>
+
+  <!-- ================================================================ -->
+  <!-- СПИСОК НОВОСТЕЙ                                                  -->
+  <!-- ================================================================ -->
+  <div class="news-list" id="newsList">
+
+    <!-- ============================================================ -->
+    <!-- ============ ВСТАВЛЯТЬ НОВОСТИ СЮДА (НАЧАЛО) =============== -->
+    <!-- ============================================================ -->
+    <!-- Вставляй сгенерированный HTML СРАЗУ ПОСЛЕ этой строки,       -->
+    <!-- чтобы новые новости были сверху.                              -->
+<!-- НОВОСТЬ: Сервер открыт -->
+<article class="news-card">
+  <div class="news-top">
+    <span class="news-date">19.12.2026</span>
+    <span class="news-event">Обновление</span>
+  </div>
+  <h2 class="news-title">Сервер открыт</h2>
+  <p class="news-desc">Сервер открыт по IP:<br>ReallyBars.minerent.io</p>
+</article>
+<!-- /НОВОСТЬ -->
+    <!-- ============================================================ -->
+    <!-- ============ ВСТАВЛЯТЬ НОВОСТИ СЮДА (КОНЕЦ) ================ -->
+    <!-- ============================================================ -->
+
+  </div>
+
+  <div class="empty-news" id="emptyNews" style="display:none;">
+    Пока новостей нет. Нажмите «➕ Опубликовать» справа сверху, чтобы добавить первую.
+  </div>
+
+</div>
+
+<!-- ================= МОДАЛЬНОЕ ОКНО АДМИНА ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>Опубликовать новость</h2>
+
+    <div class="field">
+      <label>1. Название</label>
+      <input type="text" id="newsTitle" placeholder="Например: Новый ивент на сервере">
+    </div>
+
+    <div class="field">
+      <label>2. Событие</label>
+      <input type="text" id="newsEvent" placeholder="Например: Обновление / Ивент / Важно" list="eventHints">
+      <datalist id="eventHints">
+        <option value="Обновление">
+        <option value="Ивент">
+        <option value="Важно">
+        <option value="Новость">
+      </datalist>
+    </div>
+
+    <div class="field">
+      <label>3. Описание</label>
+      <textarea id="newsDesc" placeholder="Текст новости или обновления..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>4. Пароль</label>
+      <input type="password" id="newsPass" placeholder="Введите пароль">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="generateNews()">Создать HTML</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+    </div>
+
+    <div class="admin-msg" id="adminMsg"></div>
+
+    <div class="result-block" id="resultBlock">
+      <div class="result-hint">
+        Скопируй код ниже и вставь его в <b>novosti.html</b> между комментариями
+        <b>«ВСТАВЛЯТЬ НОВОСТИ СЮДА (НАЧАЛО)»</b> и <b>«ВСТАВЛЯТЬ НОВОСТИ СЮДА (КОНЕЦ)»</b>.
+      </div>
+      <textarea id="generatedCode" readonly></textarea>
+      <button class="copy-btn" onclick="copyCode()">📋 Скопировать код</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= НАСТРОЙКИ ================= */
+const ADMIN_PASSWORD = 'reallybars1615';
+
+/* ================= ЭЛЕМЕНТЫ ================= */
+const overlay = document.getElementById('modalOverlay');
+const adminMsg = document.getElementById('adminMsg');
+const resultBlock = document.getElementById('resultBlock');
+const generatedCode = document.getElementById('generatedCode');
+
+/* ================= МОДАЛКА ================= */
+function openModal() {
+  overlay.classList.add('open');
+  adminMsg.textContent = '';
+  adminMsg.className = 'admin-msg';
+  resultBlock.classList.remove('show');
+  generatedCode.value = '';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+}
+
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) closeModal();
+});
+
+/* ================= ЭКРАНИРОВАНИЕ ================= */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* ================= ГЕНЕРАЦИЯ HTML ================= */
+function generateNews() {
+  const title = document.getElementById('newsTitle').value.trim();
+  const event = document.getElementById('newsEvent').value.trim();
+  const desc  = document.getElementById('newsDesc').value.trim();
+  const pass  = document.getElementById('newsPass').value;
+
+  adminMsg.textContent = '';
+  adminMsg.className = 'admin-msg';
+  resultBlock.classList.remove('show');
+
+  if (pass !== ADMIN_PASSWORD) {
+    adminMsg.textContent = 'Неверный пароль.';
+    adminMsg.classList.add('error');
+    return;
+  }
+
+  if (!title || !desc) {
+    adminMsg.textContent = 'Заполните название и описание.';
+    adminMsg.classList.add('error');
+    return;
+  }
+
+  const date = new Date().toLocaleDateString('ru-RU');
+  const safeTitle = escapeHtml(title);
+  const safeEvent = escapeHtml(event || 'Новость');
+  const safeDesc  = escapeHtml(desc).replace(/\n/g, '<br>');
+
+  const html =
+`<!-- НОВОСТЬ: ${safeTitle} -->
+<article class="news-card">
+  <div class="news-top">
+    <span class="news-date">${date}</span>
+    <span class="news-event">${safeEvent}</span>
+  </div>
+  <h2 class="news-title">${safeTitle}</h2>
+  <p class="news-desc">${safeDesc}</p>
+</article>
+<!-- /НОВОСТЬ -->`;
+
+  generatedCode.value = html;
+  resultBlock.classList.add('show');
+  adminMsg.textContent = 'HTML новости сгенерирован.';
+  adminMsg.classList.add('ok');
+}
+
+/* ================= КОПИРОВАНИЕ ================= */
+function copyCode() {
+  const ta = generatedCode;
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(() => {
+      adminMsg.textContent = 'Код скопирован в буфер обмена.';
+      adminMsg.className = 'admin-msg ok';
+    }).catch(() => {
+      document.execCommand('copy');
+      adminMsg.textContent = 'Код скопирован.';
+      adminMsg.className = 'admin-msg ok';
+    });
+  } else {
+    document.execCommand('copy');
+    adminMsg.textContent = 'Код скопирован.';
+    adminMsg.className = 'admin-msg ok';
+  }
+}
+
+/* ================= ЗАГЛУШКА, ЕСЛИ НОВОСТЕЙ НЕТ ================= */
+window.addEventListener('load', () => {
+  const list = document.getElementById('newsList');
+  const empty = document.getElementById('emptyNews');
+  const hasCards = list.querySelector('.news-card');
+  if (!hasCards) empty.style.display = 'block';
+  else empty.style.display = 'none';
+});
+</script>
+
+</body>
+</html>
