@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReallyBars - Бот</title>
+<link rel="icon" type="image/png" href="images/icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #1e1f29;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .chat {
+    width: 100%;
+    max-width: 420px;
+    height: 100%;
+    max-height: 700px;
+    background: #f5f6fa;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    background: linear-gradient(135deg, #5865f2, #7b5cff);
+    color: #fff;
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-header .dot {
+    width: 9px; height: 9px;
+    background: #3ddc84;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(61,220,132,.25);
+  }
+
+  .chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f5f6fa;
+  }
+
+  .msg {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    animation: pop .18s ease-out;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(6px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .msg.bot {
+    align-self: flex-start;
+    background: #ffffff;
+    color: #1e1f29;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #5865f2, #7b5cff);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.bot a {
+    color: #5865f2;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .chat-keyboard {
+    padding: 10px 12px 14px;
+    background: #eceef4;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid #dfe1ea;
+  }
+
+  .kb-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .kb-btn {
+    flex: 1;
+    border: none;
+    padding: 12px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #ffffff;
+    color: #1e1f29;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    transition: transform .08s, background .15s;
+    user-select: none;
+  }
+  .kb-btn:hover  { background: #f0f1f7; }
+  .kb-btn:active { transform: scale(.97); }
+
+  .kb-btn.primary {
+    background: #5865f2;
+    color: #fff;
+  }
+  .kb-btn.primary:hover { background: #4a56e0; }
+
+  .kb-btn.danger {
+    background: #ff5c5c;
+    color: #fff;
+  }
+  .kb-btn.danger:hover { background: #e94b4b; }
+
+  .kb-btn.secondary {
+    background: #d7d9e4;
+    color: #1e1f29;
+  }
+
+  .kb-btn.vk {
+    background: #0077ff;
+    color: #fff;
+  }
+  .kb-btn.vk:hover { background: #0066db; }
+
+  .kb-btn.discord {
+    background: #5865f2;
+    color: #fff;
+  }
+  .kb-btn.discord:hover { background: #4752c4; }
+
+  .kb-btn.youtube {
+    background: #ff0033;
+    color: #fff;
+  }
+  .kb-btn.youtube:hover { background: #e0002d; }
+
+  .typing {
+    align-self: flex-start;
+    display: inline-flex;
+    gap: 4px;
+    padding: 12px 14px;
+    background: #fff;
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+  }
+  .typing span {
+    width: 6px; height: 6px;
+    background: #b6b8c8;
+    border-radius: 50%;
+    animation: blink 1.2s infinite;
+  }
+  .typing span:nth-child(2){ animation-delay: .2s; }
+  .typing span:nth-child(3){ animation-delay: .4s; }
+  @keyframes blink {
+    0%, 60%, 100% { opacity: .3; }
+    30%           { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="chat">
+  <div class="chat-header">
+    <span class="dot"></span>
+    ReallyBars - Бот
+  </div>
+
+  <div class="chat-body" id="chatBody"></div>
+
+  <div class="chat-keyboard" id="keyboard"></div>
+</div>
+
+<script>
+/* ================= НАСТРОЙКИ ================= */
+const SUPPORT_REPLY =
+  'Обратитесь в техподдержку ReallyBars — ' +
+  '<a href="https://vk.ru/tehpoddergreallybars" target="_blank" rel="noopener">' +
+  'https://vk.ru/tehpoddergreallybars</a>';
+
+const VK_REPLY =
+  'Вот ВКонтакте ReallyBars- ' +
+  '<a href="https://vk.ru/reallybars" target="_blank" rel="noopener">' +
+  'https://vk.ru/reallybars</a>';
+
+const DISCORD_REPLY =
+  'Вот Discord ReallyBars- ' +
+  '<a href="https://discord.gg/ns4DrH7QA" target="_blank" rel="noopener">' +
+  'https://discord.gg/ns4DrH7QA</a>';
+
+const YOUTUBE_REPLY =
+  'Вот YouTube ReallyBars- ' +
+  '<a href="https://youtube.com/channel/IvAnReallybars" target="_blank" rel="noopener">' +
+  'https://youtube.com/channel/IvAnReallybars</a>';
+
+const WELCOME = 'Здравствуйте! Нажмите «Выбрать ▶», чтобы выбрать интересующий вопрос.';
+
+/* ================= ЭЛЕМЕНТЫ ================= */
+const chatBody = document.getElementById('chatBody');
+const keyboard = document.getElementById('keyboard');
+
+/* ================= ФУНКЦИИ ================= */
+
+function addMessage(text, who = 'bot') {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.innerHTML = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function showTyping() {
+  const t = document.createElement('div');
+  t.className = 'typing';
+  t.id = 'typingIndicator';
+  t.innerHTML = '<span></span><span></span><span></span>';
+  chatBody.appendChild(t);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+function hideTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+function botReply(html, delay = 700) {
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    addMessage(html, 'bot');
+  }, delay);
+}
+
+function renderKeyboard(rows) {
+  keyboard.innerHTML = '';
+  rows.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    row.forEach(btn => {
+      const b = document.createElement('button');
+      b.className = 'kb-btn ' + (btn.style || '');
+      b.textContent = btn.text;
+      b.onclick = btn.action;
+      rowEl.appendChild(b);
+    });
+    keyboard.appendChild(rowEl);
+  });
+}
+
+/* ================= МЕНЮ ================= */
+
+function showMainMenu() {
+  renderKeyboard([
+    [{ text: 'Выбрать ▶', style: 'primary', action: onChoose }]
+  ]);
+}
+
+function showProblemMenu() {
+  renderKeyboard([
+    [{ text: 'Техническая поддержка', style: 'danger',  action: onCantLogin }],
+    [
+      { text: 'Наш VKontakte', style: 'vk',     action: onVK },
+      { text: 'Наш Discord',   style: 'discord', action: onDiscord }
+    ],
+    [{ text: 'Наш YouTube',    style: 'youtube', action: onYouTube }],
+    [{ text: '◀ Назад',        style: 'secondary', action: onBack }]
+  ]);
+}
+
+/* ================= ОБРАБОТЧИКИ ================= */
+
+function onChoose() {
+  addMessage('Выбрать ▶', 'user');
+  botReply('Выберите вашу проблему:', 400);
+  setTimeout(showProblemMenu, 450);
+}
+
+function onCantLogin() {
+  addMessage('Не удаётся зайти', 'user');
+  botReply(SUPPORT_REPLY, 700);
+  setTimeout(showMainMenu, 800);
+}
+
+function onVK() {
+  addMessage('Наш VKontakte', 'user');
+  botReply(VK_REPLY, 700);
+  setTimeout(showMainMenu, 800);
+}
+
+function onDiscord() {
+  addMessage('Наш Discord', 'user');
+  botReply(DISCORD_REPLY, 700);
+  setTimeout(showMainMenu, 800);
+}
+
+function onYouTube() {
+  addMessage('Наш YouTube', 'user');
+  botReply(YOUTUBE_REPLY, 700);
+  setTimeout(showMainMenu, 800);
+}
+
+function onBack() {
+  addMessage('◀ Назад', 'user');
+  botReply('Возвращаемся в главное меню.', 300);
+  setTimeout(showMainMenu, 350);
+}
+
+/* ================= СТАРТ ================= */
+
+window.addEventListener('load', () => {
+  botReply(WELCOME, 400);
+  showMainMenu();
+});
+</script>
+
+</body>
+</html>
