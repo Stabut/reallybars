@@ -17,6 +17,7 @@
     --accent: #5865f2;
     --accent-2: #7b5cff;
     --green: #3ddc84;
+    --danger: #ff5c5c;
   }
 
   body {
@@ -30,18 +31,21 @@
     align-items: center;
   }
 
-  .wrap {
-    width: 100%;
-    max-width: 760px;
-  }
+  .wrap { width: 100%; max-width: 760px; }
 
   /* ===== Верхняя панель ===== */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .topbar-right {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .btn-back {
@@ -61,41 +65,61 @@
   .btn-back:hover { background: var(--card-hover); }
   .btn-back:active { transform: scale(.97); }
 
-  .btn-admin {
+  .btn-top {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 10px 14px;
     border-radius: 10px;
     border: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
+    transition: transform .08s, filter .15s, background .15s;
+    color: #fff;
+  }
+  .btn-top:active { transform: scale(.97); }
+  .btn-top.admin {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
     box-shadow: 0 8px 20px rgba(88,101,242,.35);
-    transition: transform .08s, filter .15s;
   }
-  .btn-admin:hover { filter: brightness(1.08); }
-  .btn-admin:active { transform: scale(.97); }
+  .btn-top.admin:hover { filter: brightness(1.08); }
+  .btn-top.add {
+    background: linear-gradient(135deg, #2f9e6e, #3ddc84);
+    color: #082416;
+  }
+  .btn-top.add:hover { filter: brightness(1.08); }
+  .btn-top.export {
+    background: #353850;
+    color: var(--text);
+  }
+  .btn-top.export:hover { background: #404463; }
+  .btn-top.logout {
+    background: rgba(255,92,92,.18);
+    color: #ff9c9c;
+    border: 1px solid rgba(255,92,92,.35);
+  }
+  .btn-top.logout:hover { background: rgba(255,92,92,.3); }
 
-  .page-title {
-    font-size: 26px;
-    font-weight: 800;
-    margin-bottom: 6px;
+  .page-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .page-sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+  /* ===== Предупреждение о черновике ===== */
+  .draft-banner {
+    display: none;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255,184,77,.12);
+    border: 1px solid rgba(255,184,77,.4);
+    color: #ffd99c;
+    font-size: 13px;
+    line-height: 1.45;
   }
-  .page-sub {
-    color: var(--muted);
-    font-size: 14px;
-    margin-bottom: 22px;
-  }
+  .draft-banner.show { display: block; }
 
   /* ===== Список новостей ===== */
-  .news-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
+  .news-list { display: flex; flex-direction: column; gap: 16px; }
 
   .news-card {
     background: var(--card);
@@ -145,7 +169,7 @@
     word-wrap: break-word;
   }
 
-  /* ===== ЭТАПЫ НОВОСТИ ===== */
+  /* ===== Этапы ===== */
   .news-stages {
     margin-top: 14px;
     padding-top: 12px;
@@ -179,10 +203,34 @@
     justify-content: center;
     margin-top: 1px;
   }
-  .stage-text {
-    flex: 1;
-    word-wrap: break-word;
+  .stage-text { flex: 1; word-wrap: break-word; }
+
+  /* ===== Кнопки админа на карточке ===== */
+  .card-admin-bar {
+    display: none;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(255,255,255,.12);
+    gap: 6px;
+    flex-wrap: wrap;
   }
+  .news-card.admin-mode .card-admin-bar { display: flex; }
+
+  .btn-mini {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: #1b1c26;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-mini:hover { background: #2b2e42; }
+  .btn-mini.edit { border-color: rgba(88,101,242,.5); color: #b9c0ff; }
+  .btn-mini.del  { border-color: rgba(255,92,92,.5); color: #ff9c9c; }
+  .btn-mini.move { border-color: rgba(255,255,255,.15); color: #c3c6d8; }
 
   .empty-news {
     padding: 28px;
@@ -194,7 +242,7 @@
     font-size: 14px;
   }
 
-  /* ===== Модальное окно админа ===== */
+  /* ===== Модальные окна ===== */
   .modal-overlay {
     position: fixed;
     inset: 0;
@@ -220,15 +268,9 @@
     overflow-y: auto;
   }
 
-  .modal h2 {
-    font-size: 18px;
-    font-weight: 800;
-    margin-bottom: 14px;
-  }
+  .modal h2 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
 
-  .field {
-    margin-bottom: 12px;
-  }
+  .field { margin-bottom: 12px; }
   .field label {
     display: block;
     font-size: 12.5px;
@@ -250,15 +292,10 @@
     transition: border-color .15s;
   }
   .field input:focus,
-  .field textarea:focus {
-    border-color: var(--accent);
-  }
-  .field textarea {
-    min-height: 90px;
-    resize: vertical;
-  }
+  .field textarea:focus { border-color: var(--accent); }
+  .field textarea { min-height: 90px; resize: vertical; }
 
-  /* ===== Редактор этапов в модалке ===== */
+  /* Редактор этапов */
   .stages-editor {
     display: flex;
     flex-direction: column;
@@ -303,7 +340,6 @@
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    transition: background .15s;
   }
   .stage-remove:hover { background: rgba(255,92,92,.32); }
 
@@ -317,18 +353,11 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .15s, border-color .15s;
+    transition: background .15s;
   }
-  .btn-add-stage:hover {
-    background: rgba(88,101,242,.12);
-    border-color: rgba(88,101,242,.5);
-  }
+  .btn-add-stage:hover { background: rgba(88,101,242,.12); }
 
-  .modal-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-  }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
 
   .btn {
     flex: 1;
@@ -338,35 +367,17 @@
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    transition: transform .08s, filter .15s, background .15s;
+    transition: transform .08s, filter .15s;
   }
   .btn:active { transform: scale(.97); }
-
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
   .btn-primary:hover { filter: brightness(1.08); }
-
-  .btn-secondary {
-    background: #353850;
-    color: var(--text);
-  }
+  .btn-secondary { background: #353850; color: var(--text); }
   .btn-secondary:hover { background: #404463; }
 
-  .admin-msg {
-    font-size: 13px;
-    margin-top: 10px;
-    min-height: 18px;
-  }
+  .admin-msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
   .admin-msg.error { color: #ff6b6b; }
   .admin-msg.ok { color: var(--green); }
-
-  .result-block {
-    display: none;
-    margin-top: 14px;
-  }
-  .result-block.show { display: block; }
 
   .result-hint {
     font-size: 12.5px;
@@ -378,7 +389,7 @@
 
   #generatedCode {
     width: 100%;
-    min-height: 220px;
+    min-height: 240px;
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid rgba(255,255,255,.12);
@@ -401,10 +412,8 @@
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    transition: transform .08s, filter .15s;
   }
   .copy-btn:hover { filter: brightness(1.08); }
-  .copy-btn:active { transform: scale(.97); }
 </style>
 </head>
 <body>
@@ -414,39 +423,59 @@
   <div class="topbar">
     <!-- Если хаб называется hub-reallybars.html, замени href="index.html" -->
     <a class="btn-back" href="index.html">← На хаб</a>
-    <button class="btn-admin" onclick="openModal()">➕ Опубликовать</button>
+
+    <div class="topbar-right">
+      <!-- До входа -->
+      <button class="btn-top admin" id="btnAdminLogin" onclick="openLoginModal()">⚙️ Админ</button>
+
+      <!-- После входа (скрыто по умолчанию) -->
+      <button class="btn-top add" id="btnAddNews" style="display:none;" onclick="openNewsModal(-1)">➕ Добавить новость</button>
+      <button class="btn-top export" id="btnExport" style="display:none;" onclick="openExportModal()">💾 Код для GitHub</button>
+      <button class="btn-top logout" id="btnLogout" style="display:none;" onclick="logoutAdmin()">🚪 Выйти</button>
+    </div>
   </div>
 
   <h1 class="page-title">Новости и обновления</h1>
   <p class="page-sub">Последние события и апдейты сервера ReallyBars</p>
 
-  <!-- ================================================================ -->
-  <!-- СПИСОК НОВОСТЕЙ                                                  -->
-  <!-- ================================================================ -->
-  <div class="news-list" id="newsList">
-
-    <!-- ============================================================ -->
-    <!-- ============ ВСТАВЛЯТЬ НОВОСТИ СЮДА (НАЧАЛО) =============== -->
-    <!-- ============================================================ -->
-    <!-- Вставляй сгенерированный HTML СРАЗУ ПОСЛЕ этой строки,       -->
-    <!-- чтобы новые новости были сверху.                              -->
-
-    <!-- ============================================================ -->
-    <!-- ============ ВСТАВЛЯТЬ НОВОСТИ СЮДА (КОНЕЦ) ================ -->
-    <!-- ============================================================ -->
-
+  <div class="draft-banner" id="draftBanner">
+    ⚠️ Загружен локальный черновик из этого браузера. Чтобы изменения увидели все игроки — нажмите
+    <b>«💾 Код для GitHub»</b>, скопируйте блок и обновите <b>novosti.html</b> на GitHub.
   </div>
 
+  <div class="news-list" id="newsList"></div>
+
   <div class="empty-news" id="emptyNews" style="display:none;">
-    Пока новостей нет. Нажмите «➕ Опубликовать» справа сверху, чтобы добавить первую.
+    Пока новостей нет. Нажмите «➕ Добавить новость» или войдите в админ-режим.
   </div>
 
 </div>
 
-<!-- ================= МОДАЛЬНОЕ ОКНО АДМИНА ================= -->
-<div class="modal-overlay" id="modalOverlay">
+<!-- ================= МОДАЛКА ВХОДА В АДМИНКУ ================= -->
+<div class="modal-overlay" id="loginOverlay">
   <div class="modal">
-    <h2>Опубликовать новость</h2>
+    <h2>Вход в админ-панель</h2>
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" id="loginPass" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') loginAdmin()">
+    </div>
+    <div class="admin-msg" id="loginMsg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="loginAdmin()">Войти</button>
+      <button class="btn btn-secondary" onclick="closeLoginModal()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= МОДАЛКА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ================= -->
+<div class="modal-overlay" id="newsOverlay">
+  <div class="modal">
+    <h2 id="newsModalTitle">Добавить новость</h2>
+
+    <div class="field">
+      <label>Дата</label>
+      <input type="date" id="newsDate">
+    </div>
 
     <div class="field">
       <label>1. Название</label>
@@ -455,7 +484,7 @@
 
     <div class="field">
       <label>2. Событие</label>
-      <input type="text" id="newsEvent" placeholder="Например: Обновление / Ивент / Важно" list="eventHints">
+      <input type="text" id="newsEvent" placeholder="Обновление / Ивент / Важно" list="eventHints">
       <datalist id="eventHints">
         <option value="Обновление">
         <option value="Ивент">
@@ -470,30 +499,34 @@
     </div>
 
     <div class="field">
-      <label>Этапы (необязательно — можно добавить несколько)</label>
+      <label>Этапы (необязательно)</label>
       <div class="stages-editor" id="stagesEditor"></div>
       <button type="button" class="btn-add-stage" onclick="addStageRow()">➕ Добавить этап</button>
     </div>
 
-    <div class="field">
-      <label>4. Пароль</label>
-      <input type="password" id="newsPass" placeholder="Введите пароль">
-    </div>
+    <div class="admin-msg" id="newsMsg"></div>
 
     <div class="modal-actions">
-      <button class="btn btn-primary" onclick="generateNews()">Создать HTML</button>
-      <button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+      <button class="btn btn-primary" onclick="saveNews()">Сохранить</button>
+      <button class="btn btn-secondary" onclick="closeNewsModal()">Отмена</button>
     </div>
+  </div>
+</div>
 
-    <div class="admin-msg" id="adminMsg"></div>
-
-    <div class="result-block" id="resultBlock">
-      <div class="result-hint">
-        Скопируй код ниже и вставь его в <b>novosti.html</b> между комментариями
-        <b>«ВСТАВЛЯТЬ НОВОСТИ СЮДА (НАЧАЛО)»</b> и <b>«ВСТАВЛЯТЬ НОВОСТИ СЮДА (КОНЕЦ)»</b>.
-      </div>
-      <textarea id="generatedCode" readonly></textarea>
-      <button class="copy-btn" onclick="copyCode()">📋 Скопировать код</button>
+<!-- ================= МОДАЛКА ЭКСПОРТА КОДА ДЛЯ GITHUB ================= -->
+<div class="modal-overlay" id="exportOverlay">
+  <div class="modal">
+    <h2>Код для GitHub</h2>
+    <div class="result-hint">
+      Скопируй блок ниже и замени им блок между комментариями
+      <b>// ===== НАЧАЛО НОВОСТЕЙ =====</b> и <b>// ===== КОНЕЦ НОВОСТЕЙ =====</b>
+      внутри тега <b>&lt;script&gt;</b> в файле <b>novosti.html</b> на GitHub.
+    </div>
+    <textarea id="generatedCode" readonly></textarea>
+    <button class="copy-btn" onclick="copyExportCode()">📋 Скопировать код</button>
+    <div class="admin-msg" id="exportMsg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeExportModal()">Закрыть</button>
     </div>
   </div>
 </div>
@@ -501,52 +534,229 @@
 <script>
 /* ================= НАСТРОЙКИ ================= */
 const ADMIN_PASSWORD = 'reallybars1615';
+const DRAFT_KEY = 'reallybars_news_draft_v1';
+
+/* ==================================================================== */
+/* ===== НАЧАЛО НОВОСТЕЙ ============================================= */
+/* ==================================================================== */
+/* Сюда (между НАЧАЛО и КОНЕЦ) вставляется массив NEWS из экспорта.     */
+const NEWS = [];
+/* ==================================================================== */
+/* ===== КОНЕЦ НОВОСТЕЙ ============================================== */
+/* ==================================================================== */
+
+/* ================= СОСТОЯНИЕ ================= */
+let isAdmin = false;
+let currentNews = [];
+let editingIndex = -1;
 
 /* ================= ЭЛЕМЕНТЫ ================= */
-const overlay = document.getElementById('modalOverlay');
-const adminMsg = document.getElementById('adminMsg');
-const resultBlock = document.getElementById('resultBlock');
-const generatedCode = document.getElementById('generatedCode');
-const stagesEditor = document.getElementById('stagesEditor');
+const newsListEl = document.getElementById('newsList');
+const emptyNewsEl = document.getElementById('emptyNews');
+const draftBanner = document.getElementById('draftBanner');
 
-/* ================= МОДАЛКА ================= */
-function openModal() {
-  overlay.classList.add('open');
-  adminMsg.textContent = '';
-  adminMsg.className = 'admin-msg';
-  resultBlock.classList.remove('show');
-  generatedCode.value = '';
-
-  // по умолчанию показываем 2 пустых этапа
-  stagesEditor.innerHTML = '';
-  addStageRow();
-  addStageRow();
+/* ================= УТИЛИТЫ ================= */
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function closeModal() {
-  overlay.classList.remove('open');
+function formatDateForDisplay(isoOrText) {
+  if (!isoOrText) return new Date().toLocaleDateString('ru-RU');
+  // если ISO YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoOrText)) {
+    const [y, m, d] = isoOrText.split('-');
+    return `${d}.${m}.${y}`;
+  }
+  return isoOrText;
 }
 
-overlay.addEventListener('click', (e) => {
-  if (e.target === overlay) closeModal();
-});
+function todayISO() {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
 
-/* ================= РЕДАКТОР ЭТАПОВ ================= */
-function renumberStages() {
-  const rows = stagesEditor.querySelectorAll('.stage-row');
-  rows.forEach((row, i) => {
-    row.querySelector('.stage-index').textContent = i + 1;
+/* ================= РЕНДЕР НОВОСТЕЙ ================= */
+function renderNews() {
+  newsListEl.innerHTML = '';
+
+  if (!currentNews.length) {
+    emptyNewsEl.style.display = 'block';
+    return;
+  }
+  emptyNewsEl.style.display = 'none';
+
+  currentNews.forEach((item, idx) => {
+    const card = document.createElement('article');
+    card.className = 'news-card' + (isAdmin ? ' admin-mode' : '');
+
+    const stagesHtml = (item.stages && item.stages.length)
+      ? `<div class="news-stages">
+          ${item.stages.map((st, i) => `
+            <div class="stage-item">
+              <span class="stage-num">${i + 1}</span>
+              <div class="stage-text">${escapeHtml(st).replace(/\n/g, '<br>')}</div>
+            </div>`).join('')}
+        </div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="news-top">
+        <span class="news-date">${escapeHtml(formatDateForDisplay(item.date))}</span>
+        <span class="news-event">${escapeHtml(item.event || 'Новость')}</span>
+      </div>
+      <h2 class="news-title">${escapeHtml(item.title)}</h2>
+      <p class="news-desc">${escapeHtml(item.desc).replace(/\n/g, '<br>')}</p>
+      ${stagesHtml}
+      <div class="card-admin-bar">
+        <button class="btn-mini move" onclick="moveNews(${idx}, -1)" title="Выше">⬆</button>
+        <button class="btn-mini move" onclick="moveNews(${idx}, 1)" title="Ниже">⬇</button>
+        <button class="btn-mini edit" onclick="openNewsModal(${idx})">✏️ Редактировать</button>
+        <button class="btn-mini del" onclick="deleteNews(${idx})">🗑 Удалить</button>
+      </div>
+    `;
+
+    newsListEl.appendChild(card);
   });
 }
 
+/* ================= ЗАГРУЗКА ДАННЫХ ================= */
+function loadInitialNews() {
+  // копия из файла
+  currentNews = JSON.parse(JSON.stringify(NEWS || []));
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(currentNews));
+  } catch (e) {}
+}
+
+function clearDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch (e) {}
+}
+
+/* ================= АДМИН: ВХОД / ВЫХОД ================= */
+function openLoginModal() {
+  document.getElementById('loginMsg').textContent = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('loginPass').focus(), 50);
+}
+
+function closeLoginModal() {
+  document.getElementById('loginOverlay').classList.remove('open');
+}
+
+function loginAdmin() {
+  const pass = document.getElementById('loginPass').value;
+  const msg = document.getElementById('loginMsg');
+
+  if (pass !== ADMIN_PASSWORD) {
+    msg.textContent = 'Неверный пароль.';
+    msg.className = 'admin-msg error';
+    return;
+  }
+
+  isAdmin = true;
+  closeLoginModal();
+  updateAdminUI();
+
+  // если есть черновик — загружаем его
+  try {
+    const saved = localStorage.getItem(DRAFT_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        currentNews = parsed;
+        draftBanner.classList.add('show');
+      }
+    }
+  } catch (e) {}
+
+  renderNews();
+}
+
+function logoutAdmin() {
+  isAdmin = false;
+  updateAdminUI();
+  draftBanner.classList.remove('show');
+  loadInitialNews();
+  renderNews();
+}
+
+function updateAdminUI() {
+  document.getElementById('btnAdminLogin').style.display = isAdmin ? 'none' : 'inline-flex';
+  document.getElementById('btnAddNews').style.display = isAdmin ? 'inline-flex' : 'none';
+  document.getElementById('btnExport').style.display = isAdmin ? 'inline-flex' : 'none';
+  document.getElementById('btnLogout').style.display = isAdmin ? 'inline-flex' : 'none';
+}
+
+/* ================= ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ================= */
+function openNewsModal(index) {
+  editingIndex = index;
+  const modalTitle = document.getElementById('newsModalTitle');
+  const msg = document.getElementById('newsMsg');
+  msg.textContent = '';
+  msg.className = 'admin-msg';
+
+  const stagesEditor = document.getElementById('stagesEditor');
+  stagesEditor.innerHTML = '';
+
+  if (index >= 0 && currentNews[index]) {
+    const item = currentNews[index];
+    modalTitle.textContent = 'Редактировать новость';
+    document.getElementById('newsDate').value = toISO(item.date);
+    document.getElementById('newsTitle').value = item.title || '';
+    document.getElementById('newsEvent').value = item.event || '';
+    document.getElementById('newsDesc').value = item.desc || '';
+
+    if (item.stages && item.stages.length) {
+      item.stages.forEach(st => addStageRow(st));
+    } else {
+      addStageRow();
+    }
+  } else {
+    modalTitle.textContent = 'Добавить новость';
+    document.getElementById('newsDate').value = todayISO();
+    document.getElementById('newsTitle').value = '';
+    document.getElementById('newsEvent').value = '';
+    document.getElementById('newsDesc').value = '';
+    addStageRow();
+  }
+
+  document.getElementById('newsOverlay').classList.add('open');
+}
+
+function toISO(dateStr) {
+  if (!dateStr) return todayISO();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+  const m = String(dateStr).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+  return todayISO();
+}
+
+function closeNewsModal() {
+  document.getElementById('newsOverlay').classList.remove('open');
+}
+
 function addStageRow(value = '') {
+  const editor = document.getElementById('stagesEditor');
   const row = document.createElement('div');
   row.className = 'stage-row';
   row.innerHTML =
     '<span class="stage-index"></span>' +
-    '<input type="text" class="stage-input" placeholder="Текст этапа (например: 1 этап — сбор ресурсов)" value="' + escapeAttr(value) + '">' +
-    '<button type="button" class="stage-remove" title="Удалить этап" onclick="removeStageRow(this)">✕</button>';
-  stagesEditor.appendChild(row);
+    '<input type="text" class="stage-input" placeholder="Текст этапа" value="' + escapeHtml(value) + '">' +
+    '<button type="button" class="stage-remove" onclick="removeStageRow(this)">✕</button>';
+  editor.appendChild(row);
   renumberStages();
 }
 
@@ -556,121 +766,116 @@ function removeStageRow(btn) {
   renumberStages();
 }
 
-function escapeAttr(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+function renumberStages() {
+  document.querySelectorAll('#stagesEditor .stage-row').forEach((row, i) => {
+    row.querySelector('.stage-index').textContent = i + 1;
+  });
 }
 
-/* ================= ЭКРАНИРОВАНИЕ ================= */
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-/* ================= ГЕНЕРАЦИЯ HTML ================= */
-function generateNews() {
+function saveNews() {
+  const date  = document.getElementById('newsDate').value || todayISO();
   const title = document.getElementById('newsTitle').value.trim();
   const event = document.getElementById('newsEvent').value.trim();
   const desc  = document.getElementById('newsDesc').value.trim();
-  const pass  = document.getElementById('newsPass').value;
-
-  adminMsg.textContent = '';
-  adminMsg.className = 'admin-msg';
-  resultBlock.classList.remove('show');
-
-  if (pass !== ADMIN_PASSWORD) {
-    adminMsg.textContent = 'Неверный пароль.';
-    adminMsg.classList.add('error');
-    return;
-  }
+  const msg   = document.getElementById('newsMsg');
 
   if (!title || !desc) {
-    adminMsg.textContent = 'Заполните название и описание.';
-    adminMsg.classList.add('error');
+    msg.textContent = 'Заполните название и описание.';
+    msg.className = 'admin-msg error';
     return;
   }
 
-  const date = new Date().toLocaleDateString('ru-RU');
-  const safeTitle = escapeHtml(title);
-  const safeEvent = escapeHtml(event || 'Новость');
-  const safeDesc  = escapeHtml(desc).replace(/\n/g, '<br>');
-
-  // Собираем этапы
-  const stageInputs = Array.from(stagesEditor.querySelectorAll('.stage-input'));
-  const stages = stageInputs
+  const stages = Array.from(document.querySelectorAll('#stagesEditor .stage-input'))
     .map(inp => inp.value.trim())
     .filter(v => v.length > 0);
 
-  let stagesHtml = '';
-  if (stages.length > 0) {
-    const items = stages.map((text, i) =>
-`    <div class="stage-item">
-      <span class="stage-num">${i + 1}</span>
-      <div class="stage-text">${escapeHtml(text).replace(/\n/g, '<br>')}</div>
-    </div>`
-    ).join('\n');
+  const item = { date, title, event: event || 'Новость', desc, stages };
 
-    stagesHtml =
-`  <div class="news-stages">
-${items}
-  </div>
-`;
+  if (editingIndex >= 0) {
+    currentNews[editingIndex] = item;
+  } else {
+    currentNews.unshift(item); // новые сверху
   }
 
-  const html =
-`<!-- НОВОСТЬ: ${safeTitle} -->
-<article class="news-card">
-  <div class="news-top">
-    <span class="news-date">${date}</span>
-    <span class="news-event">${safeEvent}</span>
-  </div>
-  <h2 class="news-title">${safeTitle}</h2>
-  <p class="news-desc">${safeDesc}</p>
-${stagesHtml}</article>
-<!-- /НОВОСТЬ -->`;
-
-  generatedCode.value = html;
-  resultBlock.classList.add('show');
-  adminMsg.textContent = 'HTML новости сгенерирован.';
-  adminMsg.classList.add('ok');
+  saveDraft();
+  draftBanner.classList.add('show');
+  closeNewsModal();
+  renderNews();
 }
 
-/* ================= КОПИРОВАНИЕ ================= */
-function copyCode() {
-  const ta = generatedCode;
+function deleteNews(index) {
+  if (!confirm('Удалить эту новость?')) return;
+  currentNews.splice(index, 1);
+  saveDraft();
+  draftBanner.classList.add('show');
+  renderNews();
+}
+
+function moveNews(index, dir) {
+  const newIndex = index + dir;
+  if (newIndex < 0 || newIndex >= currentNews.length) return;
+  const temp = currentNews[index];
+  currentNews[index] = currentNews[newIndex];
+  currentNews[newIndex] = temp;
+  saveDraft();
+  draftBanner.classList.add('show');
+  renderNews();
+}
+
+/* ================= ЭКСПОРТ ДЛЯ GITHUB ================= */
+function openExportModal() {
+  const textarea = document.getElementById('generatedCode');
+  const msg = document.getElementById('exportMsg');
+  msg.textContent = '';
+  msg.className = 'admin-msg';
+
+  const json = JSON.stringify(currentNews, null, 2).replace(/<\//g, '<\\/');
+  textarea.value =
+    '// ===== НАЧАЛО НОВОСТЕЙ =====\n' +
+    'const NEWS = ' + json + ';\n' +
+    '// ===== КОНЕЦ НОВОСТЕЙ =====';
+
+  document.getElementById('exportOverlay').classList.add('open');
+}
+
+function closeExportModal() {
+  document.getElementById('exportOverlay').classList.remove('open');
+}
+
+function copyExportCode() {
+  const ta = document.getElementById('generatedCode');
   ta.select();
   ta.setSelectionRange(0, 99999);
+  const msg = document.getElementById('exportMsg');
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(ta.value).then(() => {
-      adminMsg.textContent = 'Код скопирован в буфер обмена.';
-      adminMsg.className = 'admin-msg ok';
+      msg.textContent = 'Код скопирован. Вставьте его в novosti.html на GitHub.';
+      msg.className = 'admin-msg ok';
     }).catch(() => {
       document.execCommand('copy');
-      adminMsg.textContent = 'Код скопирован.';
-      adminMsg.className = 'admin-msg ok';
+      msg.textContent = 'Код скопирован.';
+      msg.className = 'admin-msg ok';
     });
   } else {
     document.execCommand('copy');
-    adminMsg.textContent = 'Код скопирован.';
-    adminMsg.className = 'admin-msg ok';
+    msg.textContent = 'Код скопирован.';
+    msg.className = 'admin-msg ok';
   }
 }
 
-/* ================= ЗАГЛУШКА, ЕСЛИ НОВОСТЕЙ НЕТ ================= */
+/* ================= ЗАКРЫТИЕ МОДАЛОК ПО КЛИКУ НА ФОН ================= */
+['loginOverlay', 'newsOverlay', 'exportOverlay'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('click', (e) => {
+    if (e.target === el) el.classList.remove('open');
+  });
+});
+
+/* ================= СТАРТ ================= */
 window.addEventListener('load', () => {
-  const list = document.getElementById('newsList');
-  const empty = document.getElementById('emptyNews');
-  const hasCards = list.querySelector('.news-card');
-  if (!hasCards) empty.style.display = 'block';
-  else empty.style.display = 'none';
+  loadInitialNews();
+  renderNews();
 });
 </script>
 
