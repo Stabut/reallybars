@@ -145,6 +145,45 @@
     word-wrap: break-word;
   }
 
+  /* ===== ЭТАПЫ НОВОСТИ ===== */
+  .news-stages {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stage-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: #d6d8e8;
+    line-height: 1.4;
+  }
+  .stage-num {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5865f2, #7b5cff);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .stage-text {
+    flex: 1;
+    word-wrap: break-word;
+  }
+
   .empty-news {
     padding: 28px;
     text-align: center;
@@ -171,7 +210,7 @@
 
   .modal {
     width: 100%;
-    max-width: 480px;
+    max-width: 500px;
     background: #262838;
     border: 1px solid rgba(255,255,255,.12);
     border-radius: 16px;
@@ -217,6 +256,72 @@
   .field textarea {
     min-height: 90px;
     resize: vertical;
+  }
+
+  /* ===== Редактор этапов в модалке ===== */
+  .stages-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .stage-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .stage-row .stage-index {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #353850;
+    color: #b9c0ff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-row input {
+    flex: 1;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: #1b1c26;
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .stage-row input:focus { border-color: var(--accent); }
+  .stage-remove {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,92,92,.18);
+    color: #ff8c8c;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .stage-remove:hover { background: rgba(255,92,92,.32); }
+
+  .btn-add-stage {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px dashed rgba(255,255,255,.2);
+    background: transparent;
+    color: #b9c0ff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .btn-add-stage:hover {
+    background: rgba(88,101,242,.12);
+    border-color: rgba(88,101,242,.5);
   }
 
   .modal-actions {
@@ -273,7 +378,7 @@
 
   #generatedCode {
     width: 100%;
-    min-height: 180px;
+    min-height: 220px;
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid rgba(255,255,255,.12);
@@ -306,10 +411,9 @@
 
 <div class="wrap">
 
-  <!-- Верхняя панель -->
   <div class="topbar">
-    <!-- Если хаб не переименован в index.html, замени ниже index.html на hub-reallybars.html -->
-    <a class="btn-back" href="hub-reallybars.html">← На хаб</a>
+    <!-- Если хаб называется hub-reallybars.html, замени href="index.html" -->
+    <a class="btn-back" href="index.html">← На хаб</a>
     <button class="btn-admin" onclick="openModal()">➕ Опубликовать</button>
   </div>
 
@@ -326,26 +430,7 @@
     <!-- ============================================================ -->
     <!-- Вставляй сгенерированный HTML СРАЗУ ПОСЛЕ этой строки,       -->
     <!-- чтобы новые новости были сверху.                              -->
-<!-- НОВОСТЬ: Сервер открыт -->
-<article class="news-card">
-  <div class="news-top">
-    <span class="news-date">19.12.2026</span>
-    <span class="news-event">Обновление</span>
-  </div>
-  <h2 class="news-title">Сервер открыт</h2>
-  <p class="news-desc">Сервер открыт по IP:<br>ReallyBars.minerent.io</p>
-</article>
-<!-- /НОВОСТЬ -->
-   <!-- НОВОСТЬ: Технические работы -->
-<article class="news-card">
-  <div class="news-top">
-    <span class="news-date">20.12.2026</span>
-    <span class="news-event">#важно #техработы</span>
-  </div>
-  <h2 class="news-title">Технические работы</h2>
-  <p class="news-desc">Есть подозрение, что РКН ограничил связь с некоторыми серверами Майнкрафт. Хостинг уже решает эту проблему, может затянуться до понедельника/среды</p>
-</article>
-<!-- /НОВОСТЬ -->
+
     <!-- ============================================================ -->
     <!-- ============ ВСТАВЛЯТЬ НОВОСТИ СЮДА (КОНЕЦ) ================ -->
     <!-- ============================================================ -->
@@ -385,6 +470,12 @@
     </div>
 
     <div class="field">
+      <label>Этапы (необязательно — можно добавить несколько)</label>
+      <div class="stages-editor" id="stagesEditor"></div>
+      <button type="button" class="btn-add-stage" onclick="addStageRow()">➕ Добавить этап</button>
+    </div>
+
+    <div class="field">
       <label>4. Пароль</label>
       <input type="password" id="newsPass" placeholder="Введите пароль">
     </div>
@@ -416,6 +507,7 @@ const overlay = document.getElementById('modalOverlay');
 const adminMsg = document.getElementById('adminMsg');
 const resultBlock = document.getElementById('resultBlock');
 const generatedCode = document.getElementById('generatedCode');
+const stagesEditor = document.getElementById('stagesEditor');
 
 /* ================= МОДАЛКА ================= */
 function openModal() {
@@ -424,6 +516,11 @@ function openModal() {
   adminMsg.className = 'admin-msg';
   resultBlock.classList.remove('show');
   generatedCode.value = '';
+
+  // по умолчанию показываем 2 пустых этапа
+  stagesEditor.innerHTML = '';
+  addStageRow();
+  addStageRow();
 }
 
 function closeModal() {
@@ -433,6 +530,39 @@ function closeModal() {
 overlay.addEventListener('click', (e) => {
   if (e.target === overlay) closeModal();
 });
+
+/* ================= РЕДАКТОР ЭТАПОВ ================= */
+function renumberStages() {
+  const rows = stagesEditor.querySelectorAll('.stage-row');
+  rows.forEach((row, i) => {
+    row.querySelector('.stage-index').textContent = i + 1;
+  });
+}
+
+function addStageRow(value = '') {
+  const row = document.createElement('div');
+  row.className = 'stage-row';
+  row.innerHTML =
+    '<span class="stage-index"></span>' +
+    '<input type="text" class="stage-input" placeholder="Текст этапа (например: 1 этап — сбор ресурсов)" value="' + escapeAttr(value) + '">' +
+    '<button type="button" class="stage-remove" title="Удалить этап" onclick="removeStageRow(this)">✕</button>';
+  stagesEditor.appendChild(row);
+  renumberStages();
+}
+
+function removeStageRow(btn) {
+  const row = btn.closest('.stage-row');
+  if (row) row.remove();
+  renumberStages();
+}
+
+function escapeAttr(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 /* ================= ЭКРАНИРОВАНИЕ ================= */
 function escapeHtml(str) {
@@ -472,6 +602,28 @@ function generateNews() {
   const safeEvent = escapeHtml(event || 'Новость');
   const safeDesc  = escapeHtml(desc).replace(/\n/g, '<br>');
 
+  // Собираем этапы
+  const stageInputs = Array.from(stagesEditor.querySelectorAll('.stage-input'));
+  const stages = stageInputs
+    .map(inp => inp.value.trim())
+    .filter(v => v.length > 0);
+
+  let stagesHtml = '';
+  if (stages.length > 0) {
+    const items = stages.map((text, i) =>
+`    <div class="stage-item">
+      <span class="stage-num">${i + 1}</span>
+      <div class="stage-text">${escapeHtml(text).replace(/\n/g, '<br>')}</div>
+    </div>`
+    ).join('\n');
+
+    stagesHtml =
+`  <div class="news-stages">
+${items}
+  </div>
+`;
+  }
+
   const html =
 `<!-- НОВОСТЬ: ${safeTitle} -->
 <article class="news-card">
@@ -481,7 +633,7 @@ function generateNews() {
   </div>
   <h2 class="news-title">${safeTitle}</h2>
   <p class="news-desc">${safeDesc}</p>
-</article>
+${stagesHtml}</article>
 <!-- /НОВОСТЬ -->`;
 
   generatedCode.value = html;
